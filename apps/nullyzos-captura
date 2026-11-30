@@ -6,10 +6,16 @@ dialog() { kdialog --title "$title" "$@"; }
 fail() { dialog --error "$1"; exit 1; }
 
 mode=area
-if [[ ${1:-} != --area ]]; then
-    mode=$(dialog --menu 'O que você quer capturar?' \
-        area 'Área da tela' window 'Janela' full 'Tela inteira') || exit 0
-fi
+case "${1:-}" in
+    --copiar-area) action=copy ;;
+    --area) action=edit ;;
+    "")
+        action=menu
+        mode=$(dialog --menu 'O que você quer capturar?' \
+            area 'Área da tela' window 'Janela' full 'Tela inteira') || exit 0
+        ;;
+    *) exit 2 ;;
+esac
 
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
@@ -51,14 +57,14 @@ else
 fi
 
 [[ -s "$image" ]] || exit 0
-pictures=$(xdg-user-dir PICTURES)
-[[ -d "$pictures" ]] || pictures=$HOME
-filename="$pictures/Captura NullyzOS $(date +%Y-%m-%d_%H-%M-%S).png"
-
-action=edit
-if [[ ${1:-} != --area ]]; then
+if [[ "$action" == menu ]]; then
     action=$(dialog --menu 'O que você quer fazer com a captura?' \
         copy 'Copiar para a área de transferência' save 'Salvar como PNG' edit 'Editar e anotar') || exit 0
+fi
+if [[ "$action" == save || "$action" == edit ]]; then
+    pictures=$(xdg-user-dir PICTURES)
+    [[ -d "$pictures" ]] || pictures=$HOME
+    filename="$pictures/Captura NullyzOS $(date +%Y-%m-%d_%H-%M-%S).png"
 fi
 case "$action" in
     copy) wl-copy --type image/png < "$image" || fail 'Não foi possível copiar a captura.' ;;

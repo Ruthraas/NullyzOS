@@ -73,7 +73,7 @@ hl.bind("XF86MonBrightnessUp", exec("brightnessctl set 5%+ && " .. sh("osdBright
 hl.bind("XF86MonBrightnessDown", exec("brightnessctl set 5%- && " .. sh("osdBrightness")), lr)
 
 -- Captura de tela
-hl.bind("Print", exec("nullyzos-captura"), { description = "Captura do NullyzOS" })
+hl.bind("Print", exec("nullyzos-captura --copiar-area"), { description = "Capturar área e copiar" })
 hl.bind("SUPER + SHIFT + S", exec("nullyzos-captura --area"), { description = "Capturar área e editar" })
 
 -- Sessão

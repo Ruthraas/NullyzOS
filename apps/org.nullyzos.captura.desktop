@@ -5,8 +5,12 @@ Comment=Capture uma área, janela ou tela
 Exec=nullyzos-captura
 Icon=applets-screenshooter
 Categories=Graphics;
+Actions=CopyRegion;Region;
+
+[Desktop Action CopyRegion]
+Name=Capturar área e copiar
+Exec=nullyzos-captura --copiar-area
 X-KDE-Shortcuts=Print
-Actions=Region;
 
 [Desktop Action Region]
 Name=Capturar área e editar
