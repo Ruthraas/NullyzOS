@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+title='Captura do NullyzOS'
+dialog() { kdialog --title "$title" "$@"; }
+fail() { dialog --error "$1"; exit 1; }
+
+mode=area
+if [[ ${1:-} != --area ]]; then
+    mode=$(dialog --menu 'O que você quer capturar?' \
+        area 'Área da tela' window 'Janela' full 'Tela inteira') || exit 0
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+image=$work/captura.png
+
+desktop=${XDG_CURRENT_DESKTOP:-}
+if [[ ${desktop,,} == *kde* ]]; then
+    options=()
+    case "$mode" in
+        area) options=(--region --release-capture) ;;
+        window) options=(--windowundercursor --onclick) ;;
+        full) options=(--fullscreen) ;;
+        *) exit 2 ;;
+    esac
+    spectacle --new-instance --background --nonotify --output "$image" "${options[@]}" || exit 0
+else
+    options=()
+    case "$mode" in
+        area)
+            geometry=$(slurp -d -c '#a99affff' -b '#14121e99') || exit 0
+            options=(-g "$geometry")
+            ;;
+        window)
+            windows=$(hyprctl -j clients) || fail 'Não foi possível consultar as janelas.'
+            monitors=$(hyprctl -j monitors) || fail 'Não foi possível consultar os monitores.'
+            boxes=$(jq -r --argjson monitors "$monitors" '
+                [$monitors[] | .activeWorkspace.id, (.specialWorkspace.id | select(. != 0))] as $visible
+                | .[] | select(.mapped and (.hidden | not) and (.workspace.id as $ws | $visible | index($ws) != null))
+                | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"
+            ' <<< "$windows")
+            [[ -n "$boxes" ]] || fail 'Nenhuma janela disponível para capturar.'
+            geometry=$(slurp -r -c '#a99affff' -b '#14121e99' <<< "$boxes") || exit 0
+            options=(-g "$geometry")
+            ;;
+        full) sleep 0.2 ;;
+        *) exit 2 ;;
+    esac
+    grim "${options[@]}" "$image" || fail 'Não foi possível capturar a tela.'
+fi
+
+[[ -s "$image" ]] || exit 0
+pictures=$(xdg-user-dir PICTURES)
+[[ -d "$pictures" ]] || pictures=$HOME
+filename="$pictures/Captura NullyzOS $(date +%Y-%m-%d_%H-%M-%S).png"
+
+action=edit
+if [[ ${1:-} != --area ]]; then
+    action=$(dialog --menu 'O que você quer fazer com a captura?' \
+        copy 'Copiar para a área de transferência' save 'Salvar como PNG' edit 'Editar e anotar') || exit 0
+fi
+case "$action" in
+    copy) wl-copy --type image/png < "$image" || fail 'Não foi possível copiar a captura.' ;;
+    save)
+        path=$(dialog --getsavefilename "$filename" 'image/png') || exit 0
+        [[ -n "$path" ]] || exit 0
+        cp -T -- "$image" "$path" || fail 'Não foi possível salvar a captura.'
+        ;;
+    edit) satty --filename "$image" --early-exit --copy-command wl-copy --output-filename "$filename" ;;
+esac

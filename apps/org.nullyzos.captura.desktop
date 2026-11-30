@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Captura do NullyzOS
+Comment=Capture uma área, janela ou tela
+Exec=nullyzos-captura
+Icon=applets-screenshooter
+Categories=Graphics;
+X-KDE-Shortcuts=Print
+Actions=Region;
+
+[Desktop Action Region]
+Name=Capturar área e editar
+Exec=nullyzos-captura --area
+X-KDE-Shortcuts=Meta+Shift+S

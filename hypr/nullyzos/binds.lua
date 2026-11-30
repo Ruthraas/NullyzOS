@@ -72,10 +72,9 @@ hl.bind("XF86AudioMute", exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { l
 hl.bind("XF86MonBrightnessUp", exec("brightnessctl set 5%+ && " .. sh("osdBrightness")), lr)
 hl.bind("XF86MonBrightnessDown", exec("brightnessctl set 5%- && " .. sh("osdBrightness")), lr)
 
--- Captura de tela (grim + slurp + wl-clipboard)
-hl.bind("Print", exec("grim - | wl-copy"), { description = "Capturar a tela" })
-hl.bind("SUPER + SHIFT + S", exec('grim -g "$(slurp)" - | satty --filename - --early-exit --copy-command wl-copy --output-filename "$(xdg-user-dir PICTURES)/captura-$(date +%Y%m%d-%H%M%S).png"'),
-  { description = "Capturar uma área (e editar)" })
+-- Captura de tela
+hl.bind("Print", exec("nullyzos-captura"), { description = "Captura do NullyzOS" })
+hl.bind("SUPER + SHIFT + S", exec("nullyzos-captura --area"), { description = "Capturar área e editar" })
 
 -- Sessão
 hl.bind("SUPER + SHIFT + Escape", hl.dsp.exit(), { description = "Sair da sessão" })

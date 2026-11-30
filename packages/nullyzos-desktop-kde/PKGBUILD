@@ -5,14 +5,14 @@
 
 pkgname=nullyzos-desktop-kde
 pkgver=0.2.0
-pkgrel=12
+pkgrel=13
 pkgdesc="Visual do NullyzOS para KDE Plasma"
 arch=('any')
 url="https://github.com/Ruthraas/NullyzOS"
 license=('GPL-3.0-only')
 options=('!debug')
-backup=('etc/xdg/kdeglobals' 'etc/xdg/kwinrc' 'etc/xdg/breezerc' 'etc/xdg/ksplashrc' 'etc/xdg/konsolerc' 'etc/xdg/plasmarc' 'etc/xdg/kscreenlockerrc')
-depends=('plasma-desktop' 'plasma-workspace' 'kwin' 'breeze' 'breeze-icons' 'aurorae' 'konsole' 'dolphin' 'plasma-pa' 'plasma-nm'
+backup=('etc/xdg/kglobalshortcutsrc' 'etc/xdg/kdeglobals' 'etc/xdg/kwinrc' 'etc/xdg/breezerc' 'etc/xdg/ksplashrc' 'etc/xdg/konsolerc' 'etc/xdg/plasmarc' 'etc/xdg/kscreenlockerrc')
+depends=('spectacle' 'plasma-desktop' 'plasma-workspace' 'kwin' 'breeze' 'breeze-icons' 'aurorae' 'konsole' 'dolphin' 'plasma-pa' 'plasma-nm'
          'ttf-geist' 'adwaita-cursors' 'nullyzos-branding' 'nullyzos-sddm' 'nullyzos-essenciais' 'nullyzos-terminal' 'nullyzos-shell')
 makedepends=('python')
 source=()
@@ -29,6 +29,7 @@ package() {
   local src p
   src="$(_root)"
   p="$src/plasma"
+  install -Dm644 "$p/kglobalshortcutsrc" "$pkgdir/etc/xdg/kglobalshortcutsrc"
   # Tema global
   install -dm755 "$pkgdir/usr/share/plasma/look-and-feel"
   cp -r "$p/look-and-feel/org.nullyzos.desktop" "$pkgdir/usr/share/plasma/look-and-feel/"

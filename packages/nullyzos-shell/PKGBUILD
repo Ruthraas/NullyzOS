@@ -6,14 +6,14 @@
 
 pkgname=nullyzos-shell
 pkgver=0.2.0
-pkgrel=21
+pkgrel=22
 pkgdesc="Shell e Configurações do NullyzOS"
 arch=('any')
 url="https://github.com/Ruthraas/NullyzOS"
 license=('GPL-3.0-only')
 options=('!debug')
 depends=('quickshell' 'qt6-svg' 'qt6-wayland' 'jq' 'curl' 'kdialog' 'accountsservice' 'polkit'
-         'pacman-contrib' 'fakeroot' 'libnotify' 'ttf-geist' 'nullyzos-branding' 'nullyzos-terminal')
+         'satty' 'wl-clipboard' 'pacman-contrib' 'fakeroot' 'libnotify' 'ttf-geist' 'nullyzos-branding' 'nullyzos-terminal')
 makedepends=('python')
 source=()
 
@@ -35,6 +35,7 @@ package() {
   find "$pkgdir/etc/xdg/quickshell/nullyzos" -name '*.md' -delete
   # Configurações como app (KDE)
   install -Dm755 "$src/apps/nullyzos-configuracoes" "$pkgdir/usr/bin/nullyzos-configuracoes"
+  install -Dm755 "$src/apps/nullyzos-captura" "$pkgdir/usr/bin/nullyzos-captura"
   install -Dm644 -t "$pkgdir/usr/share/applications" "$src"/apps/*.desktop
   # Ajudantes root via pkexec (limpeza, atualizar) e as regras do polkit
   install -Dm755 "$src/apps/limpeza" "$pkgdir/usr/lib/nullyzos/limpeza"
